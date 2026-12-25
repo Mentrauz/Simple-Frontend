@@ -1,0 +1,34 @@
+.title {
+  padding-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+.head {
+  display: grid;
+  gap: 0.6rem;
+}
+/* The part takes whatever height the taller card beside it leaves. */
+.material > :last-child {
+  flex: 1;
+}
+.spring,
+.material,
+.board,
+.type,
+.frames {
+  grid-column: 1 / -1;
+}
+@media (min-width: 1000px) {
+  .spring {
+    grid-column: 1 / span 7;
+  }
+  .material {
+    grid-column: 8 / -1;
+  }
+  .type {
+    grid-column: 1 / span 5;
+    align-self: start;
+    margin-top: 5rem;
+  }
+  .frames {
+    grid-column: 6 / -1;
+  }
+}

@@ -1,0 +1,40 @@
+.curve {
+  width: 100%;
+  height: 11rem;
+  border-radius: 0.65rem;
+  background: var(--x-bg);
+  fill: none;
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.18);
+}
+.curve * {
+  vector-effect: non-scaling-stroke;
+}
+.curve line {
+  stroke: var(--x-muted);
+  stroke-dasharray: 4 5;
+}
+.curve polyline {
+  stroke: var(--x-accentText);
+  stroke-width: 2.5;
+}
+.track {
+  position: relative;
+  padding-block: 0.5rem;
+  border-bottom: 2px solid var(--x-line);
+}
+.block {
+  display: block;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 0;
+  border-radius: 0.7rem;
+  background: var(--x-accent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 5px 0 color-mix(in srgb, var(--x-accent), #000 38%);
+  cursor: grab;
+  touch-action: none;
+}
+.block:active {
+  cursor: grabbing;
+}

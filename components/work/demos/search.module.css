@@ -1,0 +1,33 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-weight: 550;
+}
+.field input {
+  min-height: 3.1rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--x-stone);
+  border-radius: 0.65rem;
+  background: var(--x-bg);
+  color: var(--x-ink);
+  font: inherit;
+  font-size: 1.1rem;
+}
+.results > li {
+  padding-block: 1rem;
+  border-top: 1px solid var(--x-line);
+}
+.results h3 {
+  font-weight: 650;
+}
+.results mark {
+  border-bottom: 2px solid var(--x-accentText);
+  background: color-mix(in srgb, var(--x-accentText), transparent 80%);
+  color: inherit;
+}
+.results ul {
+  padding-top: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--x-paperMuted);
+}

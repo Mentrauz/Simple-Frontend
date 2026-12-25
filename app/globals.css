@@ -1,42 +1,29 @@
-@import "tailwindcss";
-@config "../tailwind.config.ts";
+/* Tailwind is here for its reset only: all styling is in CSS modules. Colours come from components/exploded/theme.ts. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
 
-@font-face {
-  font-family: "PPEditorialNew-UltralightItalic";
-  src: url("https://raw.githubusercontent.com/oeneco/file-thing/9f9223f211387b3764942fcff87f57523870916d/PPEditorialNew-UltralightItalic.ttf")
-    format("truetype");
-  font-weight: 200;
-  font-style: italic;
-  font-display: swap;
+.skip {
+  position: fixed;
+  top: 0.6rem;
+  left: 0.6rem;
+  z-index: 30;
+  padding: 0.7rem 1rem;
+  border-radius: 0.6rem;
+  background: var(--x-accent);
+  color: var(--x-onAccent);
+  font-weight: 600;
+  transform: translateY(-200%);
 }
-
-:root {
-  --foreground-rgb: 255, 255, 255;
-  --background-start-rgb: 0, 0, 0;
-  --background-end-rgb: 0, 0, 0;
+.skip:focus-visible {
+  transform: none;
+  outline: 2px solid var(--x-accentText);
+  outline-offset: 3px;
 }
-
-@layer base {
-  body {
-    color: rgb(var(--foreground-rgb));
-    background: rgb(var(--background-start-rgb));
-  }
-
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    font-family: "PPEditorialNew-UltralightItalic", sans-serif;
-    font-weight: 200;
-    font-style: italic;
-    letter-spacing: -0.025em;
-  }
-
-  p {
-    font-family: var(--font-inter);
-    font-weight: 300;
-    opacity: 0.6;
-  }
+/* The skip link's target takes focus without drawing a ring round the whole page. */
+#main:focus {
+  outline: none;
+}
+/* Tabbing to a control brings it out from under the fixed nav. */
+main :where(a, button, input, [tabindex]) {
+  scroll-margin-top: 6rem;
 }

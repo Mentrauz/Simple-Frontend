@@ -1,0 +1,21 @@
+/* A project's plate travels from the homepage into its case study and back. */
+::view-transition-group(.plate-morph) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+  z-index: 1;
+}
+::view-transition {
+  pointer-events: none;
+}
+html[data-motion="off"]::view-transition-group(*),
+html[data-motion="off"]::view-transition-old(*),
+html[data-motion="off"]::view-transition-new(*) {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

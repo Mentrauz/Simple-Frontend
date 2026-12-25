@@ -1,0 +1,54 @@
+.head,
+.figures,
+.choices {
+  grid-column: 1 / -1;
+}
+.figures {
+  display: grid;
+  border-top: 1px solid var(--x-line);
+}
+.figures > div {
+  padding-block: 1.4rem;
+  border-bottom: 1px solid var(--x-line);
+}
+.figures dt {
+  font-weight: 600;
+}
+.figures .value {
+  padding-block: 0.4rem;
+  font-family: var(--x-mono), monospace;
+  font-size: clamp(1.8rem, 3vw, 3rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.choices ul {
+  columns: 2 20rem;
+  column-gap: 2.5rem;
+}
+.choices li {
+  break-inside: avoid;
+  padding-block: 0.7rem;
+  border-top: 1px solid var(--x-line);
+}
+
+/* The notes arrive after the first paint: keep their room, so jumps further down stay put. */
+.figures dd:last-child {
+  min-height: 2lh;
+}
+
+@media (min-width: 900px) {
+  .head {
+    grid-column: 1 / span 4;
+  }
+  .figures {
+    grid-column: 5 / -1;
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: var(--gutter);
+  }
+  .choices {
+    grid-column: 5 / -1;
+  }
+  .figures dd:last-child {
+    min-height: 3lh;
+  }
+}

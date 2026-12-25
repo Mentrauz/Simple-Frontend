@@ -1,0 +1,83 @@
+.intro,
+.record,
+.first,
+.second {
+  grid-column: 1 / -1;
+}
+.intro {
+  align-self: start;
+}
+.record {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.list {
+  border-top: 1px solid var(--x-line);
+}
+.record .list {
+  margin-bottom: 1.5rem;
+}
+.list li {
+  display: grid;
+  gap: 0.15rem 1.5rem;
+  padding-block: 1.1rem;
+  border-bottom: 1px solid var(--x-line);
+}
+.record h4 {
+  font-weight: 650;
+  font-size: 1.05rem;
+}
+.when {
+  color: var(--x-muted);
+  font-size: 0.95rem;
+}
+.what {
+  max-width: 36rem;
+  padding-top: 0.3rem;
+}
+.first,
+.second {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+.intro ~ figure p {
+  font-size: clamp(1.2rem, 1.8vw, 1.7rem);
+  font-weight: 500;
+  font-stretch: 105%;
+  line-height: 1.35;
+}
+.intro ~ figure figcaption {
+  font-weight: 600;
+}
+.intro ~ figure figcaption span {
+  font-weight: 400;
+}
+
+@media (min-width: 900px) {
+  .intro {
+    grid-column: 1 / span 4;
+    position: sticky;
+    top: 7rem;
+  }
+  .record {
+    grid-column: 6 / -1;
+  }
+  .list li {
+    grid-template-columns: 1fr auto;
+  }
+  .list li > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+  .when {
+    text-align: right;
+  }
+  .first {
+    grid-column: 1 / span 6;
+  }
+  .second {
+    grid-column: 7 / -1;
+  }
+}

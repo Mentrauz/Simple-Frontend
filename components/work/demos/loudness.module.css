@@ -1,0 +1,54 @@
+.timeline {
+  width: 100%;
+  height: 12rem;
+  border-radius: 0.65rem;
+  background: var(--x-bg);
+  cursor: ns-resize;
+  touch-action: none;
+}
+.under {
+  fill: var(--x-stone);
+}
+.over {
+  fill: var(--x-accentText);
+}
+.clip {
+  fill: var(--x-accentText);
+  opacity: 0.14;
+}
+.clip[data-chosen="true"] {
+  opacity: 0.32;
+}
+.timeline line {
+  stroke: var(--x-ink);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.framing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.5rem;
+}
+.framing figure {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.framing .tall {
+  flex: 0 0 11rem;
+}
+.framing figure > svg {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 0.65rem;
+}
+.window {
+  fill: none;
+  stroke: #f4f5f6;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+.blurred {
+  filter: blur(4px);
+}

@@ -1,0 +1,143 @@
+.plate {
+  --socket: color-mix(in srgb, var(--x-ceramic), #000 14%);
+  position: relative;
+  aspect-ratio: 16 / 10;
+  perspective: 1600px;
+}
+.stack,
+.structure,
+.shot,
+.parts {
+  position: absolute;
+  inset: 0;
+}
+.stack,
+.parts {
+  transform-style: preserve-3d;
+}
+.stack,
+.structure,
+.shot,
+.parts > span {
+  transition: transform 0.7s cubic-bezier(0.2, 0, 0, 1);
+}
+.parts > span {
+  transition:
+    transform 0.7s cubic-bezier(0.2, 0, 0, 1),
+    visibility 0.7s;
+}
+@media (prefers-color-scheme: dark) {
+  .plate {
+    --socket: color-mix(in srgb, var(--x-ceramic), #000 55%);
+  }
+}
+
+/* Back plate: the drawing of the layout. */
+.structure {
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  background: var(--x-slate);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--x-slate), #000 30%);
+  fill: none;
+  stroke: var(--x-bg);
+  stroke-width: 1.5;
+}
+.structure rect {
+  vector-effect: non-scaling-stroke;
+}
+.structure .column {
+  fill: color-mix(in srgb, var(--x-bg), transparent 92%);
+  stroke: none;
+}
+/* Screws in the back plate, seen once the stack has come apart. */
+.screw circle {
+  fill: var(--x-alu);
+  stroke: none;
+}
+.structure .screw path {
+  stroke: #252c32;
+  stroke-width: 3;
+}
+
+.shot {
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--x-ceramic);
+  box-shadow:
+    0 5px 0 color-mix(in srgb, var(--x-ceramic), #000 26%),
+    0 28px 40px -26px rgb(0 0 0 / 0.6);
+  transform: translateZ(0.5px);
+}
+.shot img,
+.parts img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Where a part has lifted out: an opaque recess, so the screenshot never reads as a double. */
+.shot i {
+  position: absolute;
+  margin: -2px;
+  padding: 2px;
+  box-sizing: content-box;
+  border-radius: 8px;
+  background: var(--socket);
+  box-shadow:
+    inset 0 2px 5px rgb(0 0 0 / 0.5),
+    inset 0 -1px 0 rgb(255 255 255 / 0.18);
+  opacity: 0;
+  /* On the way back it waits for the part to land. */
+  transition: opacity 0.2s 0.55s;
+}
+.parts {
+  pointer-events: none;
+}
+.parts > span {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 6px;
+  transform: translateZ(1px);
+  visibility: hidden;
+}
+.parts > span > span {
+  position: absolute;
+}
+.parts img {
+  max-width: none;
+}
+
+.plate[data-apart] .stack,
+:global([data-plate-host]:hover) .stack,
+:global([data-plate-host]:focus-within) .stack {
+  transform: rotateX(16deg) rotateY(-17deg) rotateZ(3deg) scale(0.9);
+}
+.plate[data-apart] .structure,
+:global([data-plate-host]:hover) .structure,
+:global([data-plate-host]:focus-within) .structure {
+  transform: translateZ(-70px) translate(-7%, 11%);
+}
+.plate[data-apart] .shot i,
+:global([data-plate-host]:hover) .shot i,
+:global([data-plate-host]:focus-within) .shot i {
+  opacity: 1;
+  transition-delay: 0s;
+}
+.plate[data-apart] .parts > span,
+:global([data-plate-host]:hover) .parts > span,
+:global([data-plate-host]:focus-within) .parts > span {
+  visibility: visible;
+  transform: translateZ(70px);
+  box-shadow:
+    0 3px 0 rgb(0 0 0 / 0.28),
+    0 0 0 1px color-mix(in srgb, var(--x-ink), transparent 80%),
+    14px 22px 24px -12px rgb(0 0 0 / 0.5);
+}
+/* Motion off: nothing drifts in on scroll; hover and focus still show the layers, at once. */
+:global(html[data-motion="off"]) .stack,
+:global(html[data-motion="off"]) .structure,
+:global(html[data-motion="off"]) .shot i,
+:global(html[data-motion="off"]) .parts > span {
+  transition: none;
+}
