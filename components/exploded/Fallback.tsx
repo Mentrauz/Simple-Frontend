@@ -1,4 +1,5 @@
-import { ADDRESS, BLOCKS, CARDS, COPY, CURVE, LINKEDIN, PAGE, PARTS, SCREWS, toX, toY, type Rect } from "./layout"
+import { ADDRESS, LINKEDIN, LINKS } from "@/lib/site"
+import { BLOCKS, CARDS, COPY, CURVE, PAGE, PARTS, SCREWS, toX, toY, type Rect } from "./layout"
 import type { Corners } from "./controls"
 import type { Store } from "./store"
 import { NARROW, WIDE, drawer, focus, locator, mix, planeMatrix, planeValues, separation, slideDistance, smooth, viewAt } from "./view"
@@ -21,7 +22,7 @@ function Paper() {
         {COPY.name}
       </text>
       <text x={430} y={65} fontSize={18} fontWeight={500} xmlSpace="preserve">
-        {COPY.links.join("     ")}
+        {LINKS.map(([label]) => label).join("     ")}
       </text>
       {COPY.headline.map((l, i) => (
         <text key={l} x={BLOCKS.headline.x} y={BLOCKS.headline.y + 74 + i * 93} fontSize={86} fontWeight={600} textLength={i ? 760 : 700}>

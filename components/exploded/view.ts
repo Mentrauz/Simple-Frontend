@@ -8,7 +8,6 @@ export const smooth = (v: number) => {
 }
 export const mix = (a: number, b: number, k: number) => a + (b - a) * k
 
-export const END = 7
 export const separation = (t: number) => smooth((t - 0.05) / 0.95) * (1 - smooth((t - 6.6) / 0.4))
 /** How long a stop holds its plate still, either side of it. */
 const HOLD = 0.1
@@ -38,7 +37,7 @@ const FOV_ISO = 13
 
 type Views = Record<"hero" | "apart" | "stop" | "end", View>
 export const WIDE: Views = {
-  hero: { az: -30, el: 16, cx: 0.765, cy: 0.52, w: 5.05, h: 3.1 },
+  hero: { az: -30, el: 16, cx: 0.72, cy: 0.52, w: 5.55, h: 3.1 },
   apart: { az: 50, el: 21, cx: 0.645, cy: 0.52, w: 7.7, h: 4.7 },
   stop: { az: 34, el: 19, cx: 0.665, cy: 0.615, w: 6.1, h: 3.8 },
   end: { az: -17, el: 27, cx: 0.69, cy: 0.52, w: 5.6, h: 3.4 },

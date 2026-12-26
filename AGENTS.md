@@ -1,3 +1,5 @@
+Read `map.md` first to find the right file. Update it when you add, move, remove or repurpose a file.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

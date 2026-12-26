@@ -14,6 +14,8 @@ let inspect = false
 let turnedOff = false
 let reduce: MediaQueryList | null = null
 const listeners = new Set<() => void>()
+/** The last heading kept in place, and where that left the page. */
+let kept: { el: Element; y: number } | null = null
 
 function apply() {
   const motion = !turnedOff && !reduce?.matches
@@ -50,7 +52,10 @@ function keepPlace(change: () => void) {
   let top = 0
   if (window.scrollY > 4) {
     let nearest = Infinity
-    for (const el of document.querySelectorAll("main h1, main h2, main h3")) {
+    // Switched straight back: the same heading, not whichever is nearest in the other layout.
+    const again = kept && kept.el.isConnected && Math.abs(window.scrollY - kept.y) < 2 ? kept.el : null
+    // [data-place] stands in where a stop has no heading of its own.
+    for (const el of again ? [again] : document.querySelectorAll("main :is(h1, h2, h3, [data-place])")) {
       const r = el.getBoundingClientRect()
       const d = Math.abs(r.top + r.height / 2 - mid)
       if (r.height && d < nearest) [best, nearest, top] = [el, d, r.top]
@@ -61,6 +66,7 @@ function keepPlace(change: () => void) {
   const section = document.documentElement.getAttribute("data-motion") === "off" ? null : best.closest("[data-stage]")
   const delta = section ? section.getBoundingClientRect().top : best.getBoundingClientRect().top - top
   window.scrollBy({ top: delta, behavior: "instant" })
+  kept = { el: best, y: window.scrollY }
 }
 
 export function setInspect(v: boolean) {

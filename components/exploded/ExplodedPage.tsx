@@ -5,19 +5,19 @@ import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState, type MouseEvent } from "react"
 import { usePrefs } from "@/components/site/prefs"
 import { travel } from "@/components/site/scroll"
+import { EMAIL } from "@/lib/site"
 import Fallback, { drawSlab, drawnCorners } from "./Fallback"
 import Stage from "./Stage"
-import { CARDS, COPY, EMAIL, LAYERS } from "./layout"
+import { CARDS, COPY, LAYERS } from "./layout"
 import { createStore } from "./store"
 import { useStage } from "./useStage"
 import { condense, focus, smooth } from "./view"
 import { placeControls, settled } from "./controls"
 import styles from "./exploded.module.css"
 
-const HEADLINE = ["I build", "interfaces you", "can take apart"]
 const SWITCHES = ["Left demo switch, changes no setting", "Right demo switch, changes no setting"]
 /** The list item in the work section that each card stands for. */
-const workId = (name: string) => `work-${name.toLowerCase()}`
+const workId = (slug: string) => `work-${slug}`
 
 /** Moves focus to where a link has taken the visitor, without disturbing the scroll on its way there. */
 function arrive(id: string) {
@@ -67,12 +67,18 @@ export default function ExplodedPage() {
     raise()
   }
 
-  // Once the plate is back in the stack, the model switches mirror the real ones again.
+  // Once the plate is back in the stack, its buttons take their own colours again and the model
+  // switches mirror the real ones.
   useEffect(() => {
     // oxlint-disable-next-line react/immutability -- as above
     store.home = () => {
       let changed = false
       for (let i = 0; i < 7; i++) changed = held.current.delete(`${i}:part`) || changed
+      if (store.swap) {
+        store.swap = false
+        setSwapped(false)
+        changed = true
+      }
       if (store.flips.some((f) => f !== null)) {
         store.flips = [null, null]
         setFlips(store.flips)
@@ -104,11 +110,13 @@ export default function ExplodedPage() {
       store.t = t
       if (headline.current) headline.current.style.fontStretch = motion ? `${condense(t).toFixed(1)}%` : ""
       const svg = stageEl.current?.querySelector("svg")
+      // Before drawing, so the drawing shows what was put back. The 3D calls this itself, on its
+      // own sprung number; with motion off there is no plate out and nothing left to work it with.
+      if (!motion || (!ready && !focus(t, 3))) store.home()
       // With motion off the drawing is the static exploded view and stays as rendered.
       if (!ready && motion && svg) {
         drawSlab(svg, t, narrow, store)
         if (controls.current) placeControls(controls.current, settled(t), (i) => drawnCorners(svg, i, store.lifts[i]))
-        if (!focus(t, 3)) store.home()
       }
       store.invalidate()
     }
@@ -194,7 +202,7 @@ export default function ExplodedPage() {
               <div className={styles.grid}>
                 <div className={styles.copy}>
                   <h1 ref={headline} data-measure>
-                    {HEADLINE.map((line) => (
+                    {COPY.pageHeadline.map((line) => (
                       <span key={line}>{line} </span>
                     ))}
                   </h1>
@@ -216,7 +224,7 @@ export default function ExplodedPage() {
 
           <section id="take-apart" className={styles.step} data-stage aria-label="Layers">
             <div className={styles.grid}>
-              <ul className={styles.parts} data-measure>
+              <ul className={styles.parts} data-measure data-place>
                 {LAYERS.map((l, i) => (
                   <li key={l.name}>
                     <span className={styles.balloon}>{i + 1}</span>
@@ -244,9 +252,9 @@ export default function ExplodedPage() {
                         {CARDS.map((c, k) => (
                           <Link
                             key={c.name}
-                            href={`#${workId(c.name)}`}
+                            href={`#${workId(c.slug)}`}
                             data-measure
-                            onClick={(e) => follow(e, workId(c.name))}
+                            onClick={(e) => follow(e, workId(c.slug))}
                             onPointerEnter={(e) => e.pointerType === "mouse" && hold(4 + k, "link", true)}
                             onPointerLeave={() => hold(4 + k, "link", false)}
                             onFocus={() => hold(4 + k, "link", true)}
@@ -269,7 +277,7 @@ export default function ExplodedPage() {
                     ))}
                     {/* The small links above are the keyboard route to these; the cards are for mouse and touch. */}
                     {CARDS.map((c, k) => (
-                      <Link key={c.name} href={`#${workId(c.name)}`} tabIndex={-1} aria-hidden="true" onClick={(e) => follow(e, workId(c.name))} {...part(4 + k)} />
+                      <Link key={c.name} href={`#${workId(c.slug)}`} tabIndex={-1} aria-hidden="true" onClick={(e) => follow(e, workId(c.slug))} {...part(4 + k)} />
                     ))}
                   </div>
                 )}

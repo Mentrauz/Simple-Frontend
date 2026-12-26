@@ -1,6 +1,8 @@
 // The web page drawn on the slab, in page pixels (1280 x 800) on a 12-column grid.
 // Every plate, the Inspect labels and the SVG fallback read from here.
 
+import type { Project } from "@/lib/work"
+
 export const PAGE = { w: 1280, h: 800, margin: 64, gutter: 16, cols: 12 }
 export const COL = (PAGE.w - PAGE.margin * 2 - PAGE.gutter * (PAGE.cols - 1)) / PAGE.cols
 
@@ -27,10 +29,17 @@ export const BLOCKS = {
   motion: { x: 1166, y: 45, w: 50, h: 28, r: 14 } as Rect,
 }
 
-export const CARDS = ["Agent-HUB", "HireME", "Optimise-Windows"].map((name, i) => {
+const PROJECT_CARDS: { name: string; slug: Project["slug"] }[] = [
+  { name: "Agent-HUB", slug: "agent-hub" },
+  { name: "HireME", slug: "hireme" },
+  { name: "Optimise-Windows", slug: "optimise-windows" },
+]
+
+export const CARDS = PROJECT_CARDS.map(({ name, slug }, i) => {
   const box = span(i * 4, 4, 528, 208, 14)
   return {
     name,
+    slug,
     box,
     thumb: { x: box.x + 12, y: box.y + 12, w: box.w - 24, h: 128, r: 6 } as Rect,
   }
@@ -58,21 +67,25 @@ export const SCREWS = [
   [PAGE.w - 30, PAGE.h - 30],
 ] as const
 
+const HEADLINE = "I build interfaces you can take apart"
+/** The headline broken into lines after the given words, counted from 1. */
+const breakAfter = (...after: number[]) => {
+  const words = HEADLINE.split(" ")
+  return [0, ...after].map((from, i) => words.slice(from, after[i]).join(" "))
+}
+
 export const COPY = {
   name: "Soumya Singh",
-  headline: ["I build interfaces", "you can take apart"],
+  // The page's column is narrow and takes three lines; the slab's headline is wide and takes two.
+  pageHeadline: breakAfter(2, 4),
+  headline: breakAfter(3),
   paragraph: ["Soumya Singh, web developer in Bengaluru.", "Scroll to separate this page into its layers."],
   primary: "Take it apart",
   secondary: "Email me",
   switch: "Inspect",
   motion: "Motion",
-  links: ["Work", "Playground", "About", "Contact"],
   link: "LinkedIn",
 }
-
-export const ADDRESS = "11soumyasingh2@gmail.com"
-export const LINKEDIN = "https://www.linkedin.com/in/mentrauz-soumyasingh/"
-export const EMAIL = `mailto:${ADDRESS}`
 
 export const LAYERS = [
   { name: "Structure", text: "Every block sits on one 12-column grid, so things line up on any screen." },

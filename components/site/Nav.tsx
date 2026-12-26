@@ -6,14 +6,8 @@ import InspectLayer from "./InspectLayer"
 import { usePrefs } from "./prefs"
 import { archivo } from "@/components/exploded/fonts"
 import { themeCss } from "@/components/exploded/theme"
+import { LINKS } from "@/lib/site"
 import styles from "./site.module.css"
-
-const LINKS = [
-  ["Work", "/#work"],
-  ["Playground", "/#playground"],
-  ["About", "/#about"],
-  ["Contact", "/#contact"],
-] as const
 
 function Switch({ label, on, onChange, note }: { label: string; on: boolean; onChange: (v: boolean) => void; note?: string }) {
   const locked = !!note

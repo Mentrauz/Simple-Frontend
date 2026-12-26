@@ -4,10 +4,19 @@ import type { Metadata } from "next"
 import { archivo, mono } from "@/components/exploded/fonts"
 import Nav from "@/components/site/Nav"
 import SmoothScroll from "@/components/site/SmoothScroll"
+import { SITE_URL } from "@/lib/site"
 
 export const metadata: Metadata = {
   title: "Soumya Singh, web developer in Bengaluru",
   description: "Projects, interface experiments and contact details of Soumya Singh, a web developer in Bengaluru.",
+  metadataBase: new URL(SITE_URL),
+  // Title and description are filled in from the fields above, and the X card from these.
+  openGraph: {
+    type: "website",
+    siteName: "Soumya Singh",
+    images: [{ url: "/og/home.jpg", width: 1200, height: 630, alt: "Soumya Singh's portfolio homepage: I build interfaces you can take apart" }],
+  },
+  twitter: { card: "summary_large_image" },
   manifest: "/site.webmanifest",
   icons: {
     icon: [

@@ -1,5 +1,6 @@
 import * as THREE from "three"
-import { ADDRESS, BLOCKS, CARDS, COL, COPY, LINKEDIN, PAGE, SCREWS, colX, type Rect } from "./layout"
+import { ADDRESS, LINKEDIN, LINKS } from "@/lib/site"
+import { BLOCKS, CARDS, COL, COPY, PAGE, SCREWS, colX, type Rect } from "./layout"
 import type { Tokens } from "./theme"
 
 const SCALE = 2
@@ -42,7 +43,7 @@ export function paperTexture(t: Tokens, family: string) {
   g.fillText(COPY.name, PAGE.margin, 67)
   setType(g, 500, 18, family)
   let x = 430
-  for (const link of COPY.links) {
+  for (const [link] of LINKS) {
     g.fillText(link, x, 65)
     x += g.measureText(link).width + 38
   }

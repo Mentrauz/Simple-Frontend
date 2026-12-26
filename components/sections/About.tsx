@@ -1,4 +1,5 @@
 import ui from "@/components/work/ui.module.css"
+import { EMAIL, LINKEDIN } from "@/lib/site"
 import styles from "./about.module.css"
 
 const EXPERIENCE = [
@@ -25,10 +26,10 @@ export default function About() {
             I’m a web developer in Bengaluru. I build web interfaces and the systems behind them.
           </p>
           <p className={ui.row}>
-            <a className={ui.keyPrimary} href="mailto:11soumyasingh2@gmail.com" data-measure>
+            <a className={ui.keyPrimary} href={EMAIL} data-measure>
               Email me
             </a>
-            <a className={ui.key} href="https://www.linkedin.com/in/mentrauz-soumyasingh/" data-measure>
+            <a className={ui.key} href={LINKEDIN} data-measure>
               LinkedIn
             </a>
           </p>

@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react"
 import { usePrefs } from "@/components/site/prefs"
+import { ADDRESS, EMAIL, LINKEDIN } from "@/lib/site"
 import { PageFace, PlateFace, SideWall } from "./Fallback"
 import Stage from "./Stage"
-import { ADDRESS, COPY, EMAIL, LINKEDIN } from "./layout"
+import { COPY } from "./layout"
 import { createStore } from "./store"
 import { useStage } from "./useStage"
 import { archivo } from "./fonts"

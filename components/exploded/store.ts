@@ -16,7 +16,6 @@ export type Store = {
   kicks: boolean[]
   /** Called once the presented plate is back in the stack. */
   home: () => void
-  visible: boolean
   invalidate: () => void
 }
 
@@ -32,6 +31,5 @@ export const createStore = (): Store => ({
   flips: [null, null],
   kicks: [false, false],
   home: () => {},
-  visible: true,
   invalidate: () => {},
 })

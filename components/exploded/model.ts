@@ -714,5 +714,3 @@ export function buildModel(tk: Tokens, family: string, cheapGlass: boolean) {
     dispose: () => disposables.forEach((d) => d.dispose()),
   }
 }
-
-export type Model = ReturnType<typeof buildModel>

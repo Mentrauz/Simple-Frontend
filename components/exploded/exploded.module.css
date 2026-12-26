@@ -87,7 +87,7 @@
   gap: 1.75rem;
 }
 .root .copy h1 {
-  font-size: clamp(2.6rem, 4.5vw, 6rem);
+  font-size: clamp(2.3rem, 4.5vw, 6rem);
   font-weight: 580;
   font-stretch: 117%;
   line-height: 1.02;
@@ -477,7 +477,7 @@
   }
   /* Before the script takes over the drawing, nudge it to where the 3D will sit. */
   :global(html:not([data-motion="off"])) .drawing:not([data-live]) {
-    transform: translate(26.5%, 2%);
+    transform: translate(22%, 2%);
   }
 }
 

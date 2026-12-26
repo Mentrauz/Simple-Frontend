@@ -129,7 +129,7 @@ function Rig({ mode, store, theme, narrow, still, labels, controls, onReady }: P
 
   useEffect(() => {
     // oxlint-disable-next-line react/immutability -- the store is mutable on purpose: scroll and pointer feed the 3D without re-rendering
-    store.invalidate = () => store.visible && invalidate()
+    store.invalidate = () => invalidate()
     invalidate()
     return () => {
       store.invalidate = () => {}

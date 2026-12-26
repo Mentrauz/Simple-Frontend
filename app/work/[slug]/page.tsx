@@ -23,7 +23,16 @@ export const generateStaticParams = () => PROJECTS.map(({ slug }) => ({ slug }))
 
 export async function generateMetadata({ params }: Props) {
   const project = getProject((await params).slug)
-  return project && { title: `${project.name} | Soumya Singh`, description: project.summary }
+  if (!project) return
+  const url = `/work/${project.slug}`
+  const image = { url: `/og/${project.slug}.jpg`, width: 1200, height: 630, alt: `${project.name}: ${project.summary}` }
+  return {
+    title: `${project.name} | Soumya Singh`,
+    description: project.summary,
+    alternates: { canonical: url },
+    // Replaces the layout's openGraph whole, so type and siteName are repeated.
+    openGraph: { type: "website", siteName: "Soumya Singh", url, images: [image] },
+  }
 }
 
 export default async function CaseStudy({ params }: Props) {
