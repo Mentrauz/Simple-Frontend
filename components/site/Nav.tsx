@@ -1,8 +1,10 @@
 "use client"
 
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { useEffect, useId, useRef, useState } from "react"
 import InspectLayer from "./InspectLayer"
+import { watchScene } from "./lit"
 import { usePrefs } from "./prefs"
 import { archivo } from "@/components/exploded/fonts"
 import { themeCss } from "@/components/exploded/theme"
@@ -35,6 +37,9 @@ export default function Nav() {
   const { inspect, motion, setInspect, setMotion } = usePrefs()
   const [open, setOpen] = useState(false)
   const [system, setSystem] = useState(false)
+  const [clear, setClear] = useState(true)
+  const [current, setCurrent] = useState("")
+  const path = usePathname()
   const menu = useRef<HTMLDivElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   const id = useId()
@@ -46,6 +51,16 @@ export default function Nav() {
     m.addEventListener("change", read)
     return () => m.removeEventListener("change", read)
   }, [])
+
+  // Subscribed again on each route, which reads the new page at once. React skips unchanged values.
+  useEffect(
+    () =>
+      watchScene((s) => {
+        setClear(s.clear)
+        setCurrent(s.current)
+      }),
+    [path],
+  )
 
   // Going Back to an address with a #section lands on the section, not where you were reading.
   // So the #section is dropped from this history entry on the way to another page.
@@ -101,7 +116,7 @@ export default function Nav() {
       >
         Skip to content
       </a>
-      <header className={styles.bar} data-nav>
+      <header className={styles.bar} data-nav data-clear={(clear && !open) || undefined}>
         <Link className={styles.name} href="/" data-measure>
           Soumya Singh
         </Link>
@@ -109,21 +124,23 @@ export default function Nav() {
           <button ref={toggle} type="button" className={styles.menuButton} aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)} data-measure>
             {open ? "Close" : "Menu"}
           </button>
-          <nav id={id} className={styles.links} data-open={open} aria-label="Main">
-            <ul>
-              {LINKS.map(([label, href]) => (
-                <li key={href}>
-                  <Link href={href} onClick={() => setOpen(false)} data-measure>
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
-        <div className={styles.switches}>
-          <Switch label="Inspect" on={inspect} onChange={setInspect} />
-          <Switch label="Motion" on={motion} onChange={setMotion} note={system ? "Your system asks for reduced motion" : undefined} />
+          <div id={id} className={styles.links} data-open={open}>
+            <nav aria-label="Main">
+              <ul>
+                {LINKS.map(([label, href]) => (
+                  <li key={href}>
+                    <Link href={href} onClick={() => setOpen(false)} aria-current={path === "/" && href === `/#${current}` ? "location" : undefined} data-measure>
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <div className={styles.switches}>
+              <Switch label="Inspect" on={inspect} onChange={setInspect} />
+              <Switch label="Motion" on={motion} onChange={setMotion} note={system ? "Your system asks for reduced motion" : undefined} />
+            </div>
+          </div>
         </div>
       </header>
       <InspectLayer />

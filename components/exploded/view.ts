@@ -30,6 +30,9 @@ export const locator = (t: number) => smooth((t - 1.05) / 0.4) * (1 - smooth((t 
 export const beadAt = (t: number) => 0.12 * clamp(t / 5.4) + 0.76 * smooth((t - 5.4) / 1.2) + 0.12 * clamp((t - 6.6) / 0.4)
 export const condense = (t: number) => mix(117, 98, smooth(t))
 
+/** A short, scroll-tied settle for each layer as the finished slab comes into view. */
+export const layerReveal = (t: number, layer: number) => smooth((t - layer * 0.045) / 0.34)
+
 /** A framing: camera angle, where the object sits on screen, and how much world must fit. */
 export type View = { az: number; el: number; cx: number; cy: number; w: number; h: number }
 const FOV_HERO = 22
@@ -37,9 +40,9 @@ const FOV_ISO = 13
 
 type Views = Record<"hero" | "apart" | "stop" | "end", View>
 export const WIDE: Views = {
-  hero: { az: -30, el: 16, cx: 0.72, cy: 0.52, w: 5.55, h: 3.1 },
+  hero: { az: -30, el: 16, cx: 0.72, cy: 0.49, w: 5.55, h: 3.1 },
   apart: { az: 50, el: 21, cx: 0.645, cy: 0.52, w: 7.7, h: 4.7 },
-  stop: { az: 34, el: 19, cx: 0.665, cy: 0.615, w: 6.1, h: 3.8 },
+  stop: { az: 34, el: 19, cx: 0.665, cy: 0.615, w: 6.1, h: 4.1 },
   end: { az: -17, el: 27, cx: 0.69, cy: 0.52, w: 5.6, h: 3.4 },
 }
 export const NARROW: Views = {

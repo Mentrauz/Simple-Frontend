@@ -8,14 +8,14 @@
   border-top: 1px solid var(--x-line);
 }
 .figures > div {
-  padding-block: 1.4rem;
+  padding-block: 1.5rem;
   border-bottom: 1px solid var(--x-line);
 }
 .figures dt {
   font-weight: 600;
 }
 .figures .value {
-  padding-block: 0.4rem;
+  padding-block: 0.5rem;
   font-family: var(--x-mono), monospace;
   font-size: clamp(1.8rem, 3vw, 3rem);
   font-variant-numeric: tabular-nums;
@@ -27,7 +27,7 @@
 }
 .choices li {
   break-inside: avoid;
-  padding-block: 0.7rem;
+  padding-block: 0.75rem;
   border-top: 1px solid var(--x-line);
 }
 

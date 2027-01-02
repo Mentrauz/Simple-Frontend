@@ -54,42 +54,48 @@ export default function Board() {
   }
 
   const code = [
-    `.page {\n  display: grid;\n  grid-template-columns: repeat(${COLS}, 1fr);\n  grid-template-rows: repeat(${ROWS}, 4rem);\n}`,
+    `.page {\n  display: grid;\n  grid-template-columns: repeat(${COLS}, 1fr);\n  grid-template-rows: repeat(${ROWS}, 2.75rem);\n  gap: 4px;\n}`,
     ...blocks.map((b) => `.${b.name} { grid-column: ${b.x + 1} / span ${b.w}; grid-row: ${b.y + 1} / span ${b.h}; }`),
   ].join("\n")
 
   return (
     <div className={styles.layout}>
-      <div className={ui.stack}>
-        <div className={styles.board}>
-          <div className={styles.cells} aria-hidden="true">
-            {Array.from({ length: COLS * ROWS }, (_, i) => (
-              <i key={i} />
-            ))}
-          </div>
-          {blocks.map((b) => (
-            <div key={b.name} className={styles.block} style={area(b)}>
-              <button
-                type="button"
-                className={styles.move}
-                aria-label={`${b.name} block. Arrows move, Shift and arrows resize`}
-                onPointerDown={(e) => drag(e, b, false)}
-                onKeyDown={(e) => keys(e, b)}
-              >
-                {b.name}
-              </button>
-              <span className={styles.handle} aria-hidden="true" onPointerDown={(e) => drag(e, b, true)} />
-            </div>
+      <div className={styles.board}>
+        <div className={styles.cells} aria-hidden="true">
+          {Array.from({ length: COLS * ROWS }, (_, i) => (
+            <i key={i} />
           ))}
         </div>
-        <p role="status" className={`${ui.measure} ${ui.muted} ${styles.status}`}>
-          {said}
-        </p>
-        <button type="button" className={`${ui.key} ${styles.reset}`} onClick={() => setBlocks(START)}>
+        {blocks.map((b) => (
+          <div key={b.name} className={styles.block} style={area(b)}>
+            <button
+              type="button"
+              className={styles.move}
+              aria-label={`${b.name} block. Arrows move, Shift and arrows resize`}
+              onPointerDown={(e) => drag(e, b, false)}
+              onKeyDown={(e) => keys(e, b)}
+            >
+              {b.name}
+            </button>
+            <span className={styles.handle} aria-hidden="true" onPointerDown={(e) => drag(e, b, true)} />
+          </div>
+        ))}
+      </div>
+      <CodeBlock code={code} label="CSS grid code">
+        <button
+          type="button"
+          className={ui.key}
+          onClick={() => {
+            setBlocks(START)
+            setSaid("Layout reset")
+          }}
+        >
           Reset layout
         </button>
-      </div>
-      <CodeBlock code={code} label="CSS grid code" />
+        <span role="status" className={`${ui.measure} ${ui.muted}`}>
+          {said}
+        </span>
+      </CodeBlock>
     </div>
   )
 }

@@ -3,9 +3,10 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState, type MouseEvent } from "react"
+import ui from "@/components/work/ui.module.css"
+import { Wall } from "@/components/site/Backdrop"
 import { usePrefs } from "@/components/site/prefs"
 import { travel } from "@/components/site/scroll"
-import { EMAIL } from "@/lib/site"
 import Fallback, { drawSlab, drawnCorners } from "./Fallback"
 import Stage from "./Stage"
 import { CARDS, COPY, LAYERS } from "./layout"
@@ -18,6 +19,8 @@ import styles from "./exploded.module.css"
 const SWITCHES = ["Left demo switch, changes no setting", "Right demo switch, changes no setting"]
 /** The list item in the work section that each card stands for. */
 const workId = (slug: string) => `work-${slug}`
+/** The stop for one layer, for the rail's links. */
+const layerId = (name: string) => `layer-${name.toLowerCase()}`
 
 /** Moves focus to where a link has taken the visitor, without disturbing the scroll on its way there. */
 function arrive(id: string) {
@@ -49,6 +52,7 @@ export default function ExplodedPage() {
   const { ready, narrow } = stage
   const router = useRouter()
   const controls = useRef<HTMLDivElement>(null)
+  const rail = useRef<HTMLElement>(null)
   const draw = useRef(() => {})
   /** What is holding a part up: "<part>:part" for its control, "<part>:link" for its small link. */
   const held = useRef(new Set<string>())
@@ -108,6 +112,13 @@ export default function ExplodedPage() {
         else s.style.removeProperty("--fade")
       })
       store.t = t
+      // The rail shows from the layers list to the last layer. Written here, so scrolling never re-renders.
+      const marks = rail.current
+      // Gone first when leaving the page, while this is still listening.
+      const shown = t > 0.6 && t < 6.5
+      marks?.toggleAttribute("data-on", shown)
+      if (marks) marks.inert = !shown
+      marks?.querySelectorAll("a[data-layer]").forEach((a, k) => (Math.round(t) === k + 2 ? a.setAttribute("aria-current", "step") : a.removeAttribute("aria-current")))
       if (headline.current) headline.current.style.fontStretch = motion ? `${condense(t).toFixed(1)}%` : ""
       const svg = stageEl.current?.querySelector("svg")
       // Before drawing, so the drawing shows what was put back. The 3D calls this itself, on its
@@ -190,11 +201,23 @@ export default function ExplodedPage() {
         ))}
       </div>
 
-      <div ref={wrap} id="top" className={styles.wrap}>
+      <div ref={wrap} id="top" className={styles.wrap} data-lit>
         <div ref={stageEl} className={styles.stage} aria-hidden="true" data-measure-cover>
+          {narrow && <Wall />}
           {/* A new drawing per mode, so nothing the scroll wrote on the old one survives. */}
           <Stage mode="explode" stage={stage} store={store} still={!motion} labels={labels} controls={controls} drawing={<Fallback key={String(motion)} exploded={!motion} />} />
         </div>
+
+        <nav ref={rail} className={styles.rail} aria-label="Layers" inert>
+          {LAYERS.map((l, i) => (
+            <a key={l.name} href={`#${layerId(l.name)}`} aria-label={l.name} title={l.name} data-layer>
+              <span className={styles.balloon}>{i + 1}</span>
+            </a>
+          ))}
+          <Link href="#work" className={styles.skipRail} onClick={(e) => follow(e, "work")}>
+            Skip to work
+          </Link>
+        </nav>
 
         <div className={styles.content}>
           <section className={styles.hero} data-stage>
@@ -202,21 +225,24 @@ export default function ExplodedPage() {
               <div className={styles.grid}>
                 <div className={styles.copy}>
                   <h1 ref={headline} data-measure>
-                    {COPY.pageHeadline.map((line) => (
+                    {["Soumya", "Singh"].map((line) => (
                       <span key={line}>{line} </span>
                     ))}
                   </h1>
-                  <p data-measure>
-                    {COPY.paragraph[0]} {COPY.paragraph[1]}
-                  </p>
+                  <p className={styles.role} data-measure>Full-stack developer <span>·</span> Bengaluru, India</p>
+                  <p className={styles.statement} data-measure>Interfaces you can take apart.</p>
                   <div className={styles.actions}>
-                    <Link className={styles.primary} href="#take-apart" data-measure>
-                      {COPY.primary}
+                    <Link className={ui.keyPrimary} href="#work" data-measure>
+                      Selected work
+                      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                        <path d="M12 4v16M5 13l7 7 7-7" />
+                      </svg>
                     </Link>
-                    <a className={styles.secondary} href={EMAIL} data-measure>
-                      {COPY.secondary}
-                    </a>
                   </div>
+                  <Link className={styles.scrollCue} href="#take-apart" data-measure>
+                    <span className={styles.scrollMark} aria-hidden="true">↓</span>
+                    Scroll to take it apart
+                  </Link>
                 </div>
               </div>
             </div>
@@ -232,12 +258,15 @@ export default function ExplodedPage() {
                   </li>
                 ))}
               </ul>
+              <Link href="#work" className={styles.skipList} onClick={(e) => follow(e, "work")}>
+                Skip to work
+              </Link>
             </div>
           </section>
 
           <ol className={styles.stops}>
             {LAYERS.map((l, i) => (
-              <li key={l.name} className={styles.step} data-stage>
+              <li key={l.name} id={layerId(l.name)} className={styles.step} data-stage>
                 <div className={styles.grid}>
                   <div className={styles.caption}>
                     <h2 data-measure>
@@ -252,6 +281,7 @@ export default function ExplodedPage() {
                         {CARDS.map((c, k) => (
                           <Link
                             key={c.name}
+                            className={ui.key}
                             href={`#${workId(c.slug)}`}
                             data-measure
                             onClick={(e) => follow(e, workId(c.slug))}
@@ -290,10 +320,10 @@ export default function ExplodedPage() {
           <section className={styles.step} data-stage>
             <div className={styles.grid}>
               <div className={styles.caption}>
-                <h2 data-measure>Now put it back together</h2>
+                <h2 data-measure>Back in one piece</h2>
                 <div className={styles.actions}>
-                  <Link className={styles.primary} href="#work" data-measure>
-                    See the work
+                  <Link className={ui.keyPrimary} href="#work" data-measure>
+                    View projects
                   </Link>
                 </div>
               </div>

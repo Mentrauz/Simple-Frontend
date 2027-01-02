@@ -8,6 +8,8 @@
   align-content: start;
 }
 .case .top {
+  /* The header is clear up here, so the section line would show at the edge of the window. */
+  border-top: 0;
   padding-top: 6rem;
   padding-bottom: 2.5rem;
 }

@@ -66,7 +66,7 @@ export default function HowBuilt() {
           <h2 id="how-title" className={ui.h2} data-measure>
             How it’s built
           </h2>
-          <p className={ui.lead}>Measured on this device, in this browser, as you read.</p>
+          <p className={ui.lead}>Live measurements from your browser</p>
         </div>
         <dl className={styles.figures} data-measure>
           {figures.map(([name, value, note]) => (

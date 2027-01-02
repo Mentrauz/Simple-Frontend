@@ -1,9 +1,15 @@
 .layout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem 1.5rem;
 }
-@media (min-width: 1000px) {
+.layout > :last-child {
+  display: contents;
+}
+.layout > :last-child > :last-child {
+  grid-column: 1 / -1;
+}
+@media (min-width: 960px) {
   .layout {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   }
@@ -12,7 +18,7 @@
 .cells {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-template-rows: repeat(6, 3.6rem);
+  grid-template-rows: repeat(6, 2.75rem);
   gap: 4px;
 }
 .board {
@@ -49,9 +55,7 @@
   cursor: grab;
   touch-action: none;
   user-select: none;
-  box-shadow:
-    inset 0 0 0 1px var(--x-line),
-    0 3px 0 color-mix(in srgb, var(--x-ceramic), #000 28%);
+  box-shadow: inset 0 0 0 1px var(--x-line);
 }
 .move:active {
   cursor: grabbing;
@@ -77,9 +81,7 @@
   border-right: 2px solid var(--x-accentText);
   border-bottom: 2px solid var(--x-accentText);
 }
-.status {
-  min-height: 1.3rem;
-}
-.reset {
-  align-self: flex-start;
+/* The printed CSS is long: it scrolls rather than stretching the panel. */
+.layout pre {
+  max-height: 14rem;
 }

@@ -1,7 +1,8 @@
 .stage {
+  flex: 1 0 auto;
   display: grid;
   place-items: center;
-  min-height: 17rem;
+  min-height: 11rem;
   overflow: hidden;
   container-type: inline-size;
   border-radius: 0.65rem;
@@ -13,7 +14,7 @@
   user-select: none;
 }
 .stage p {
-  font-size: 19cqw !important;
+  font-size: 16cqw !important;
   line-height: 1 !important;
   text-align: center;
   white-space: nowrap;

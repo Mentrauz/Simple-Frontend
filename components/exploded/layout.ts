@@ -67,19 +67,13 @@ export const SCREWS = [
   [PAGE.w - 30, PAGE.h - 30],
 ] as const
 
-const HEADLINE = "I build interfaces you can take apart"
-/** The headline broken into lines after the given words, counted from 1. */
-const breakAfter = (...after: number[]) => {
-  const words = HEADLINE.split(" ")
-  return [0, ...after].map((from, i) => words.slice(from, after[i]).join(" "))
-}
-
 export const COPY = {
   name: "Soumya Singh",
-  // The page's column is narrow and takes three lines; the slab's headline is wide and takes two.
-  pageHeadline: breakAfter(2, 4),
-  headline: breakAfter(3),
-  paragraph: ["Soumya Singh, web developer in Bengaluru.", "Scroll to separate this page into its layers."],
+  location: "Bengaluru, India",
+  pageHeadline: ["Full-stack", "developer"],
+  intro: "I build payroll software, visual workflow editors and AI tools for video creators.",
+  headline: ["I build interfaces", "you can take apart"],
+  paragraph: ["Five layers, from structure to motion.", "Scroll to see how they fit together."],
   primary: "Take it apart",
   secondary: "Email me",
   switch: "Inspect",
@@ -88,11 +82,11 @@ export const COPY = {
 }
 
 export const LAYERS = [
-  { name: "Structure", text: "Every block sits on one 12-column grid, so things line up on any screen." },
-  { name: "Colour", text: "One accent and a short set of neutrals. Light and dark share the same tokens." },
-  { name: "Type", text: "One variable font. The headline changes width without loading a second file." },
-  { name: "Components", text: "Buttons, switches and cards that work by keyboard as well as by mouse." },
-  { name: "Motion", text: "Each scroll moves one step. Scroll back to reverse it, or turn motion off." },
+  { name: "Structure", text: "The headline, buttons and cards share a 12-column grid. Turn on Inspect to see their measurements." },
+  { name: "Colour", text: "The same swatches colour the buttons on this page and the parts in the model." },
+  { name: "Type", text: "The headline narrows as the layers separate. Both widths come from one Archivo font file." },
+  { name: "Components", text: "Try the buttons and switches, or open a project from one of the cards." },
+  { name: "Motion", text: "The marks show equal time intervals. The bead moves slowly at each end and fastest in the middle." },
 ]
 
 /** The etched easing curve, as cubic bezier points in page pixels. */

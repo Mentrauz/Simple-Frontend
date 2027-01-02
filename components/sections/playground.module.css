@@ -1,14 +1,44 @@
 .title {
-  padding-bottom: clamp(2rem, 4vw, 3.5rem);
+  grid-column: 1 / -1;
+  padding-bottom: clamp(0.5rem, 1vw, 1rem);
+  max-width: 8ch;
 }
+
 .head {
   display: grid;
-  gap: 0.6rem;
+  align-content: start;
+  gap: 0.4rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--x-line);
 }
-/* The part takes whatever height the taller card beside it leaves. */
+
+.head h3 {
+  font-size: clamp(1.25rem, 1.6vw, 1.65rem);
+}
+
+.head p {
+  max-width: 42ch;
+  font-size: 0.96rem;
+}
+
+/* Experiment surfaces stay quiet so each live demo provides its own visual focus. */
+article.card {
+  gap: 1rem;
+  padding: clamp(0.75rem, 1.45vw, 1.25rem) 0;
+  border: 0;
+  border-top: 1px solid var(--x-line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.card > div {
+  gap: 0.8rem;
+}
+
 .material > :last-child {
   flex: 1;
 }
+
 .spring,
 .material,
 .board,
@@ -16,19 +46,107 @@
 .frames {
   grid-column: 1 / -1;
 }
-@media (min-width: 1000px) {
-  .spring {
+
+@media (min-width: 760px) {
+  .material {
     grid-column: 1 / span 7;
   }
-  .material {
+  .spring {
     grid-column: 8 / -1;
   }
+  .board {
+    grid-column: 1 / span 7;
+  }
   .type {
-    grid-column: 1 / span 5;
-    align-self: start;
-    margin-top: 5rem;
+    grid-column: 8 / -1;
   }
   .frames {
-    grid-column: 6 / -1;
+    grid-column: 3 / span 8;
+  }
+}
+
+@media (min-width: 1120px) {
+  .board {
+    grid-column: 1 / span 6;
+  }
+  .type {
+    grid-column: 7 / -1;
+  }
+  .frames {
+    grid-column: 4 / span 9;
+  }
+}
+
+.type > :last-child,
+.frames > :last-child {
+  flex: 1;
+}
+
+/* Make the interactive surfaces respond consistently to pointer, touch and keyboard. */
+.card button,
+.card [role="application"],
+.card input,
+.card a {
+  transition: transform 160ms ease-out, box-shadow 160ms ease-out, border-color 160ms ease-out;
+}
+
+@media (hover: hover) {
+  .card button:hover,
+  .card [role="application"]:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.card button:active,
+.card [role="application"]:active {
+  transform: translateY(1px);
+}
+
+.card button:focus-visible,
+.card [role="application"]:focus-visible {
+  outline: 2px solid var(--x-accentText);
+  outline-offset: 3px;
+}
+
+/* Keep the shared one-line label, slider and value arrangement. */
+article.card div:has(> input[type="range"]) {
+  grid-template-columns: 6rem minmax(0, 1fr) 3rem;
+  gap: 0.75rem;
+}
+
+article.card input[type="range"] {
+  grid-area: 1 / 2;
+}
+
+article.card div:has(> input[type="range"]) > span {
+  grid-area: 1 / 3;
+  text-align: right;
+}
+
+:global(html[data-motion="off"]) .card *,
+:global(html[data-motion="off"]) .card *::before,
+:global(html[data-motion="off"]) .card *::after {
+  transition: none !important;
+}
+
+:global(html[data-motion="off"]) .card button:hover,
+:global(html[data-motion="off"]) .card [role="application"]:hover,
+:global(html[data-motion="off"]) .card button:active,
+:global(html[data-motion="off"]) .card [role="application"]:active {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card button,
+  .card [role="application"],
+  .card input,
+  .card a {
+    transition: none;
+  }
+  .card button:hover,
+  .card [role="application"]:hover,
+  .card button:active,
+  .card [role="application"]:active {
+    transform: none;
   }
 }

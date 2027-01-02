@@ -2,7 +2,7 @@ import * as THREE from "three"
 import { BLOCKS, CARDS, COL, COPY, CURVE, PAGE, PARTS, SCREWS, UNIT, colX, ease, toX, toY, type Rect } from "./layout"
 import { lines, outline, plateShape, shapeOf, slab } from "./geometry"
 import { etchTexture, labelTexture, metalTextures, paperTexture, plateTextures, toothTexture } from "./textures"
-import { drawer, focus, locator, mix, separation, slideDistance, smooth } from "./view"
+import { drawer, focus, layerReveal, locator, mix, separation, slideDistance, smooth } from "./view"
 import { THEMES, type Tokens } from "./theme"
 
 type Kind = "solid" | "clear" | "edge"
@@ -24,6 +24,7 @@ export type Label = { plate: number; anchor: THREE.Object3D; lines?: THREE.Objec
 
 export type Frame = {
   t: number
+  intro?: boolean
   camera: THREE.PerspectiveCamera
   viewH: number
   narrow: boolean
@@ -38,7 +39,7 @@ export type Frame = {
   press?: number[]
 }
 
-export function buildModel(tk: Tokens, family: string, cheapGlass: boolean) {
+export function buildModel(tk: Tokens, family: string) {
   const dark = tk === THEMES.dark
   const sweep: U = { value: 0 }
   const bg = { value: new THREE.Color(tk.bg) }
@@ -341,7 +342,7 @@ export function buildModel(tk: Tokens, family: string, cheapGlass: boolean) {
       if (i === 2) dim(3, [c.box.x, c.box.y + c.box.h], [c.box.x + c.box.w, c.box.y + c.box.h], 26, `card ${Math.round(c.box.w)} × ${c.box.h}`, 0.058, false, card)
     })
   }
-  // 5. Motion: clear glass, an etched easing curve, a steel bead. In place, the curve sits in
+  // 5. Motion: smoked glass, an etched easing curve, a steel bead. In place, the curve sits in
   // the page's empty corner. Presented, it grows across the sheet and shows where the bead
   // is after equal steps of time.
   const bead = new THREE.Mesh()
@@ -353,35 +354,26 @@ export function buildModel(tk: Tokens, family: string, cheapGlass: boolean) {
     const v = CURVE.map(([x, y]) => new THREE.Vector3(toX(x), toY(y), 0))
     return new THREE.CubicBezierCurve3(v[0], v[1], v[2], v[3])
   })()
+  // Transmission samples white outside the model on a transparent canvas.
+  // Blend the tint directly over the page and deepen it as the graph opens.
+  const glass = phys(4, {
+    color: dark ? "#273340" : "#f2f6fa",
+    transparent: true,
+    opacity: 0.08,
+    roughness: 0.22,
+    envMapIntensity: 0.4,
+    depthWrite: false,
+  }, "clear")
   const BIG = { x0: 230, x1: 1090, y0: 560, y1: 150, track: 690 }
   const bigX = (time: number) => toX(mix(BIG.x0, BIG.x1, time))
   const bigY = (progress: number) => toY(mix(BIG.y0, BIG.y1, progress))
   {
     const g = plates[4]
-    const face = cheapGlass
-      ? phys(4, { color: "#ffffff", transparent: true, opacity: 0.1, roughness: 0.03, depthWrite: false }, "clear")
-      : phys(
-          4,
-          {
-            color: "#ffffff",
-            transmission: 1,
-            thickness: 0.05,
-            roughness: 0,
-            ior: 1.25,
-            attenuationColor: new THREE.Color("#c4e6dc"),
-            attenuationDistance: 0.9,
-            specularIntensity: 1,
-            envMapIntensity: dark ? 0.6 : 1.6,
-            // Tone mapping would crush the backdrop seen through the sheet.
-            toneMapped: false,
-          },
-          "clear",
-        )
-    const side = phys(4, { color: "#6fae9d", transparent: true, opacity: 0.55, roughness: 0.04, metalness: 0.35, depthWrite: false }, "clear")
-    mesh(slab(plateShape(FULL), PLATE[4].d, 0.012), [face, side], g, 0, false)
+    const side = phys(4, { color: tk.alu, transparent: true, opacity: 0.6, roughness: 0.12, metalness: 0.35, depthWrite: false }, "clear")
+    mesh(slab(plateShape(FULL), PLATE[4].d, 0.012), [glass, side], g, 0, false).renderOrder = -1
     const front = PLATE[4].d / 2 + 0.0015
-    const frost = (list: THREE.Material[], opacity: number) => {
-      const m = std(4, { color: tk.etch, roughness: 0.95, transparent: true, opacity }, "clear")
+    const frost = (list: THREE.Material[], opacity: number, color = tk.etch) => {
+      const m = patch(new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, toneMapped: false }), recede[4], "clear")
       m.userData.opacity = opacity
       list.push(m)
       return m
@@ -421,13 +413,14 @@ export function buildModel(tk: Tokens, family: string, cheapGlass: boolean) {
 
     g.add(bigGroup)
     const etch = frost(bigEtch, 0.95)
-    const faint = frost(bigEtch, 0.5)
+    const faint = frost(bigEtch, 0.32)
+    const trace = frost(bigEtch, 1, tk.accentText)
     class Eased extends THREE.Curve<THREE.Vector3> {
       getPoint(u: number, out = new THREE.Vector3()) {
         return out.set(bigX(u), bigY(ease(u)), 0)
       }
     }
-    stroke(bigGroup, new Eased(), 0.013, etch, 120)
+    stroke(bigGroup, new Eased(), 0.017, trace, 120)
     segment(bigGroup, bigX(0), bigY(0), bigX(1), bigY(0), 0.004, etch)
     segment(bigGroup, bigX(0), bigY(0), bigX(0), bigY(1), 0.004, etch)
     const trackY = toY(BIG.track)
@@ -442,15 +435,15 @@ export function buildModel(tk: Tokens, family: string, cheapGlass: boolean) {
       segment(bigGroup, bigX(0), y, x, y, 0.0022, faint)
       segment(bigGroup, x, bigY(0), x, bigY(0) - 0.05, 0.004, etch)
       segment(bigGroup, bigX(0), y, bigX(0) - 0.05, y, 0.004, etch)
-      ring(bigGroup, x, y, 0.036, etch)
+      ring(bigGroup, x, y, 0.036, trace)
       disc(bigGroup, bigX(ease(time)), trackY, 0.03, faint)
     }
     const word = (text: string, x: number, y: number, turn = 0) => {
-      const map = own(etchTexture(text, 220, 40, tk.etch, family))
+      const map = own(etchTexture(text, 220, 48, tk.ink, family))
       const m = patch(new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }), recede[4], "clear")
       m.userData.opacity = 1
       bigEtch.push(m)
-      const o = mesh(new THREE.PlaneGeometry(220 / UNIT, 40 / UNIT), m, bigGroup, front, false)
+      const o = mesh(new THREE.PlaneGeometry(220 / UNIT, 48 / UNIT), m, bigGroup, front, false)
       o.position.set(toX(x), toY(y), front)
       o.rotation.z = turn
     }
@@ -609,7 +602,7 @@ export function buildModel(tk: Tokens, family: string, cheapGlass: boolean) {
       .addScaledVector(right, dx * aspect * f.viewH * persp)
       .addScaledVector(up, dy * f.viewH * persp)
       .multiplyScalar(F)
-    const scale = mix(1, f.narrow ? 0.4 : 0.43, F)
+    const scale = mix(1, f.narrow ? 0.4 : 0.35, F)
     const gap = GAP * mix(1, 1.3, F)
     const slotZ = (i: number) => PLATE[i].z - 0.05 + (i - 2) * gap * s
 
@@ -631,6 +624,11 @@ export function buildModel(tk: Tokens, family: string, cheapGlass: boolean) {
       plate.scale.setScalar(mix(scale, 1, come))
       recede[i].value = 0.1 * F * (1 - w)
       inks[i].opacity = 0.8 * F * (1 - w)
+      // The assembled hero settles into register in a quiet back-to-front sequence.
+      // It shares the page's scroll value, so restored positions and reduced motion land settled.
+      const reveal = f.intro === false ? 1 : layerReveal(f.t, i)
+      plate.scale.multiplyScalar(mix(0.965, 1, reveal))
+      plate.position.z += (1 - reveal) * (i % 2 ? 0.018 : -0.018)
     })
 
     const front = slotZ(4) + PLATE[4].d / 2 + 0.62 * s
@@ -669,6 +667,7 @@ export function buildModel(tk: Tokens, family: string, cheapGlass: boolean) {
     motionTrack.color.lerpColors(stoneColor, accentColor, f.motionKnob)
 
     const grown = smooth((comes[4] - 0.35) / 0.65)
+    glass.opacity = mix(0.08, 0.78, grown)
     for (const m of smallEtch) m.opacity = m.userData.opacity * (1 - grown)
     for (const m of bigEtch) m.opacity = m.userData.opacity * grown
     bigGroup.visible = grown > 0.01

@@ -8,13 +8,13 @@ Soumya Singh's portfolio (Next.js App Router): a homepage built around a take-ap
 | Task | Open |
 | --- | --- |
 | Project / case-study text, links, code excerpts, plate screenshots and cut-outs | `lib/work.ts` |
-| Add or rename a project | `lib/work.ts`, `app/work/[slug]/page.tsx` (`DEMOS`), `components/sections/work.module.css` (class per slug); cards below |
+| Add or rename a project | `lib/work.ts`, `app/work/[slug]/page.tsx` (`DEMOS`); cards below |
 | The three project cards on the slab (each `slug` must match one in `lib/work.ts`) | `components/exploded/layout.ts` (`CARDS`, `PARTS`), `components/exploded/model.ts` (`picture`) |
 | Add or change a case-study demo | `components/work/demos/`, `DEMOS` in `app/work/[slug]/page.tsx`, `demo` in `lib/work.ts` |
 | Add a playground experiment | `components/sections/Playground.tsx`, `components/sections/experiments/`, `components/sections/playground.module.css` |
 | Theme colours (light and dark) | `components/exploded/theme.ts`; theme colour in `public/site.webmanifest` is separate |
 | Fonts | `components/exploded/fonts.ts`, `app/layout.tsx` |
-| Hero and layer copy | `components/exploded/layout.ts` (`COPY`, `LAYERS`); the headline sentence and its page and slab line breaks are in the same file |
+| Hero and layer copy | `components/exploded/layout.ts` (`COPY`, `LAYERS`); the page introduction and slab lettering have separate copy |
 | Email / LinkedIn | `lib/site.ts` |
 | Link previews / site address | `SITE_URL` in `lib/site.ts`, `metadata` in `app/layout.tsx`, `generateMetadata` in `app/work/[slug]/page.tsx`, `public/og/` |
 | 3D model | `components/exploded/model.ts`, `components/exploded/geometry.ts`, `components/exploded/textures.ts` |
@@ -22,7 +22,10 @@ Soumya Singh's portfolio (Next.js App Router): a homepage built around a take-ap
 | Camera angles, framing and choreography per scroll stage | `components/exploded/view.ts` |
 | SVG drawing shown instead of / before the 3D | `components/exploded/Fallback.tsx` |
 | Scroll position to animation | `components/exploded/ExplodedPage.tsx`, `components/exploded/ContactScene.tsx` |
-| Smooth scrolling, snapping to stops, `#section` links | `components/site/scroll.ts` |
+| Window-light background and its veil | `components/site/Backdrop.tsx`; colours `wall` and `lit` in `components/exploded/theme.ts` |
+| Header clear or solid, current nav link | `components/site/lit.ts` (`data-lit` marks the lit scenes) |
+| Layer rail and "Skip to work" | `components/exploded/ExplodedPage.tsx`, `.rail` in `exploded.module.css` |
+| Smooth scrolling, snapping to stops, `#section` links, far-jump crossfade | `components/site/scroll.ts` |
 | Pinning and section heights | `components/exploded/exploded.module.css` |
 | Nav links and switches | `components/site/Nav.tsx`; the links (also drawn on the slab) are `LINKS` in `lib/site.ts` |
 | Motion / Inspect preferences | `components/site/prefs.ts`, `components/site/InspectLayer.tsx`, `components/site/sweep.ts` |
@@ -42,9 +45,9 @@ Soumya Singh's portfolio (Next.js App Router): a homepage built around a take-ap
 
 ## app/
 
-- `app/layout.tsx` — root layout: metadata and link-preview defaults, favicons, fonts, `SmoothScroll` and `Nav` on every route.
+- `app/layout.tsx` — root layout: metadata and link-preview defaults, favicons, fonts, `SmoothScroll`, `Nav` and `Backdrop` on every route.
 - `app/page.tsx` — homepage section order: ExplodedPage, Work, Playground, HowBuilt, About, ContactScene; home canonical URL.
-- `app/globals.css` — Tailwind reset only, skip link, focus scroll margins.
+- `app/globals.css` — Tailwind reset only, skip link, focus scroll margins, far-jump crossfade.
 - `app/not-found.tsx` — 404 page.
 - `app/not-found.module.css` — styles for `app/not-found.tsx` (blank back plate).
 - `app/work/[slug]/page.tsx` — case-study template, static params and metadata; `DEMOS` maps slug to demo.
@@ -84,19 +87,22 @@ Soumya Singh's portfolio (Next.js App Router): a homepage built around a take-ap
 - `components/site/InspectLayer.tsx` — Inspect overlay: size boxes over `[data-measure]` elements; drives the sweep.
 - `components/site/prefs.ts` — `usePrefs`: inspect/motion state, `data-*` on `<html>`, localStorage, reading position kept.
 - `components/site/scroll.ts` — Lenis setup and stop snapping via `data-stage`, `data-ends`, `data-free`; `travel`, `halt`.
+- `components/site/Backdrop.tsx` — fixed window-light wall behind every page (`Wall`, also inside the stages on phones) and its veil.
+- `components/site/backdrop.module.css` — for Backdrop: sun panes, leaf sway, veil.
+- `components/site/lit.ts` — `watchScene`: how much `[data-lit]` sections fill the window, header clear, current section.
 - `components/site/SmoothScroll.tsx` — starts `components/site/scroll.ts` while motion is on; halts it on route change.
 - `components/site/sweep.ts` — the shared Inspect `sweep` motion value (0 to 1).
 - `components/site/site.module.css` — used by Nav and InspectLayer.
 
 ## components/sections/ (homepage below the slab)
 
-- `components/sections/Work.tsx` — "Selected work" list of project plates linking to case studies.
-- `components/sections/work.module.css` — for Work; per-slug grid placement.
-- `components/sections/Playground.tsx` — `EXPERIMENTS` list and the panel around each.
-- `components/sections/playground.module.css` — for Playground; per-experiment grid placement.
+- `components/sections/Work.tsx` — editorial "Selected work" index; project plates and links to case studies.
+- `components/sections/work.module.css` — 12-column, asymmetric project index and its responsive layouts.
+- `components/sections/Playground.tsx` — `EXPERIMENTS` list (in page order) and the panel around each.
+- `components/sections/playground.module.css` — for Playground; per-experiment grid placement, and the one-line label/slider/value rows inside its panels.
 - `components/sections/HowBuilt.tsx` — live page figures (fps, bytes, elements) and accessibility choices.
 - `components/sections/how.module.css` — for HowBuilt.
-- `components/sections/About.tsx` — bio, contact links, `EXPERIENCE`, education, `QUOTES`.
+- `components/sections/About.tsx` — bio, contact links, `EXPERIENCE`, education, `QUOTES` (one under the bio, one after the record).
 - `components/sections/about.module.css` — for About.
 
 ## components/sections/experiments/
@@ -118,8 +124,8 @@ Soumya Singh's portfolio (Next.js App Router): a homepage built around a take-ap
 
 - `components/work/Plate.tsx` — layered project screenshot that comes apart (homepage and case studies); view transition.
 - `components/work/plate.module.css` — for Plate; hover/focus on `[data-plate-host]` separates the layers.
-- `components/work/transitions.css` — view-transition animation for the plate between routes (imported by Plate).
-- `components/work/ui.module.css` — shared type, grid, keys, panels, radios: sections, experiments, demos, case and 404 pages.
+- `components/work/transitions.css` — view-transition animation for the plate between routes (imported by Plate); keeps the page itself in the crossfade so header and wall stay.
+- `components/work/ui.module.css` — shared buttons for the hero, layers and contact, plus type, grid, panels and radios for sections, experiments, demos, case and 404 pages; scroll-driven section entrances; homepage contact section overrides.
 - `components/work/Choice.tsx` — radio group styled as latching keys.
 - `components/work/Range.tsx` — labelled slider.
 - `components/work/CodeBlock.tsx` — code with a copy button.

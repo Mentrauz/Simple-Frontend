@@ -2,6 +2,7 @@ import "./globals.css"
 import type React from "react"
 import type { Metadata } from "next"
 import { archivo, mono } from "@/components/exploded/fonts"
+import Backdrop from "@/components/site/Backdrop"
 import Nav from "@/components/site/Nav"
 import SmoothScroll from "@/components/site/SmoothScroll"
 import { SITE_URL } from "@/lib/site"
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={archivo.className} style={{ "--x-mono": mono.style.fontFamily } as React.CSSProperties}>
         <SmoothScroll />
         <Nav />
+        <Backdrop />
         {children}
       </body>
     </html>

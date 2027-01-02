@@ -1,4 +1,5 @@
-.lost {
+main.lost {
+  border-top: 0;
   display: grid;
   align-content: center;
   align-items: center;

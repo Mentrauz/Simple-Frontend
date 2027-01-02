@@ -1,7 +1,8 @@
 .grid {
+  flex: 1 0 auto;
   display: grid;
-  gap: 6px;
-  height: clamp(20rem, 38vw, 34rem);
+  gap: 8px;
+  height: clamp(18rem, 26vw, 23rem);
 }
 .frame {
   position: relative;

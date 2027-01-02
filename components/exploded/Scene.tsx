@@ -109,7 +109,7 @@ function Rig({ mode, store, theme, narrow, still, labels, controls, onReady }: P
     }
   }, [])
 
-  const model = useMemo(() => (family ? buildModel(tk, family, narrow) : null), [tk, family, narrow])
+  const model = useMemo(() => (family ? buildModel(tk, family) : null), [tk, family])
   useEffect(() => () => model?.dispose(), [model])
 
   const tags = useRef<HTMLSpanElement[]>([])
@@ -137,10 +137,8 @@ function Rig({ mode, store, theme, narrow, still, labels, controls, onReady }: P
   }, [store, invalidate])
 
   useEffect(() => {
-    // oxlint-disable-next-line react/immutability -- three.js objects are updated in place
-    scene.background = new THREE.Color(tk.bg)
     invalidate()
-  }, [scene, tk, invalidate, size, model, still])
+  }, [invalidate, size, model, still])
 
   // A device that never gets through its first frames keeps the drawing. The clock starts once
   // there is something to draw, so a slow network does not count against the graphics card, and
@@ -287,6 +285,7 @@ function Rig({ mode, store, theme, narrow, still, labels, controls, onReady }: P
     const lean = 1 - 0.65 * smooth(t)
     const { weights, comes, F, grown } = model.update({
       t,
+      intro: !contact,
       camera: cam,
       viewH,
       narrow,
@@ -407,7 +406,7 @@ export default function Scene(props: Props) {
       shadows="percentage"
       dpr={[1, props.narrow ? 1.5 : 1.75]}
       camera={{ fov: 22, position: [0, 0, 10] }}
-      gl={{ antialias: true, powerPreference: "high-performance" }}
+      gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.NeutralToneMapping
         gl.toneMappingExposure = 1.04

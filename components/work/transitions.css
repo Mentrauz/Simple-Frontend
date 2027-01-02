@@ -19,3 +19,11 @@ html[data-motion="off"]::view-transition-new(*) {
     animation: none !important;
   }
 }
+/* React leaves the page itself out when only a plate has changed. Coming back to a scrolled page,
+   Chrome then drops the header and the wall until the end, so the page stays in the crossfade. */
+:root {
+  view-transition-name: root !important;
+}
+::view-transition-group(root) {
+  opacity: 1 !important;
+}

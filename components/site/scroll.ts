@@ -6,6 +6,8 @@
 import Lenis, { type VirtualScrollData } from "lenis"
 
 const LEAP = 1.1
+/** Further than this many screens, a link crossfades instead of flying through everything between. */
+const FAR = 2.5
 /** A wheel silent for this long (ms) has finished its gesture, momentum and all. */
 const QUIET = 120
 const ease = (t: number) => (1 - Math.cos(Math.PI * t)) / 2
@@ -64,8 +66,30 @@ export function travel(hash: string) {
   if (!el) return false
   history[hash === location.hash ? "replaceState" : "pushState"](null, "", hash)
   halt()
-  fly(firstFrame(el), scrollY)
+  go(firstFrame(el))
   return true
+}
+
+/** Flies to `to`, or crossfades there when it is many screens away. */
+function go(to: number) {
+  if (Math.abs(to - scrollY) <= FAR * innerHeight || !("startViewTransition" in document)) return fly(to, scrollY)
+  halt()
+  cut(to)
+}
+
+/** Crossfades from here to `to`. data-jump picks the animation in globals.css. */
+function cut(to: number) {
+  const root = document.documentElement
+  root.setAttribute("data-jump", "")
+  const done = () => root.removeAttribute("data-jump")
+  const view = document.startViewTransition(() => {
+    // Lenis is told where the page went, so its next move starts from there.
+    lenis?.resize()
+    lenis?.scrollTo(to, { immediate: true, force: true })
+  })
+  // The browser may skip the animation (a newer jump, a tab not drawing). The page still moves.
+  view.ready.catch(() => {})
+  view.finished.then(done, done)
 }
 
 /** A scroller of its own under the pointer or the focus that can still move this way. */
@@ -109,7 +133,8 @@ function input({ deltaX, deltaY, event }: VirtualScrollData) {
     return false
   }
   if (key?.key === "Home" || key?.key === "End") {
-    fly(key.key === "Home" ? 0 : clamp(Infinity), scrollY)
+    // A held key is one jump.
+    if (!key.repeat) go(key.key === "Home" ? 0 : clamp(Infinity))
     return consume()
   }
 

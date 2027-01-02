@@ -14,16 +14,29 @@ const QUOTES = [
   ["He collaborated very well with the team to build our all new website and we are very happy with the results.", "Jürgen", "Senior Developer, Lieferando.de"],
 ] as const
 
+function Quote({ quote: [text, who, role] }: { quote: (typeof QUOTES)[number] }) {
+  return (
+    <figure className={styles.quote} data-measure>
+      <blockquote>
+        <p>“{text}”</p>
+      </blockquote>
+      <figcaption>
+        {who}, <span className={ui.muted}>{role}</span>
+      </figcaption>
+    </figure>
+  )
+}
+
 export default function About() {
   return (
-    <section id="about" data-free className={`${ui.page} ${ui.section}`} aria-labelledby="about-title">
+    <section id="about" data-free className={`${ui.page} ${ui.section} ${styles.about}`} aria-labelledby="about-title">
       <div className={ui.grid}>
         <div className={`${styles.intro} ${ui.stack}`}>
           <h2 id="about-title" className={ui.h2} data-measure>
             About
           </h2>
           <p className={ui.lead} data-measure>
-            I’m a web developer in Bengaluru. I build web interfaces and the systems behind them.
+            I’m based in Bengaluru. At BDA Technologies, I work with clients to find repetitive tasks and automate them.
           </p>
           <p className={ui.row}>
             <a className={ui.keyPrimary} href={EMAIL} data-measure>
@@ -33,6 +46,7 @@ export default function About() {
               LinkedIn
             </a>
           </p>
+          <Quote quote={QUOTES[0]} />
         </div>
 
         <div className={styles.record}>
@@ -56,18 +70,8 @@ export default function About() {
               <p className={styles.what}>I hosted an introductory deep learning workshop for more than 80 students.</p>
             </li>
           </ol>
+          <Quote quote={QUOTES[1]} />
         </div>
-
-        {QUOTES.map(([text, who, role], i) => (
-          <figure key={who} className={`${ui.panel} ${i ? styles.second : styles.first}`} data-measure>
-            <blockquote>
-              <p>“{text}”</p>
-            </blockquote>
-            <figcaption>
-              {who}, <span className={ui.muted}>{role}</span>
-            </figcaption>
-          </figure>
-        ))}
       </div>
     </section>
   )

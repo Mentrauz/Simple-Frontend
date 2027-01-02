@@ -125,7 +125,9 @@ export default function Spring() {
       <Range label="Damping" min={2} max={60} value={s.damping} onChange={(damping) => setSettings({ ...s, damping })} />
       <Range label="Mass" min={0.2} max={5} step={0.1} value={s.mass} onChange={(mass) => setSettings({ ...s, mass })} />
       <Choice legend="Code for" options={FORMATS} value={format} onChange={setFormat} />
-      <CodeBlock code={code} label="Spring code" />
+      <div className={styles.code}>
+        <CodeBlock code={code} label="Spring code" />
+      </div>
     </div>
   )
 }

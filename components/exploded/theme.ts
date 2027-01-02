@@ -2,13 +2,17 @@
 // The CSS variables and the 3D materials both come from this file.
 
 const light = {
-  bg: "#e3e6e8",
+  bg: "#f1f1ec",
+  // The wall behind the page: unlit, and where the window light falls.
+  wall: "#dcdfdc",
+  lit: "#f8f5ec",
+  surface: "#ffffff",
   ink: "#14181b",
   muted: "#454e55",
   accent: "#1e3fae",
   onAccent: "#f4f5f6",
   accentText: "#1e3fae",
-  line: "#b9c0c4",
+  line: "#d5dadd",
   paper: "#f3f1eb",
   paperText: "#14181b",
   paperMuted: "#4a5258",
@@ -26,13 +30,16 @@ export type Tokens = Record<keyof typeof light, string>
 export type ThemeName = "light" | "dark"
 
 const dark: Tokens = {
-  bg: "#0e1113",
+  bg: "#111417",
+  wall: "#101418",
+  lit: "#232c34",
+  surface: "#1b1f23",
   ink: "#e9ecee",
   muted: "#a7b0b6",
-  accent: "#2f52c4",
+  accent: "#3459d4",
   onAccent: "#f4f5f6",
   accentText: "#8fa8ff",
-  line: "#343c42",
+  line: "#2b3035",
   paper: "#39424a",
   paperText: "#e9ecee",
   paperMuted: "#a7b0b6",
@@ -54,4 +61,4 @@ const vars = (t: Tokens) =>
     .join(";")
 
 export const themeCss = `:root{${vars(light)}}@media (prefers-color-scheme:dark){:root{${vars(dark)}}}
-html{background:var(--x-bg);color-scheme:light dark}body{background:var(--x-bg);color:var(--x-ink)}`
+html{background:var(--x-bg);color-scheme:light dark}body{color:var(--x-ink)}`

@@ -8,11 +8,11 @@ import TypeLab from "./experiments/TypeLab"
 import styles from "./playground.module.css"
 
 const EXPERIMENTS: [string, string, string, React.ComponentType][] = [
-  ["spring", "Spring tuner", "Set the three numbers, or drag the block and let go. The curve and the block use the same maths.", Spring],
   ["material", "Material editor", "Drag the part to turn it, or use the arrow keys.", Material],
+  ["spring", "Spring tuner", "Drag and release the block. Adjust the spring to see how quickly it settles.", Spring],
   ["board", "Layout board", "Drag a block to move it, or its corner to resize. With a block focused, arrows move it and Shift with arrows resizes it.", Board],
-  ["type", "Type", "One font file. Move over the words, or use the sliders.", TypeLab],
-  ["frames", "Expanding grid", "Point at, focus or tap a frame and its row and column make room.", FrameGrid],
+  ["type", "Type", "Move over the letters or use the sliders to change width and weight.", TypeLab],
+  ["frames", "Expanding grid", "Hover, tap or focus a screenshot to expand it.", FrameGrid],
 ]
 
 export default function Playground() {
@@ -23,7 +23,7 @@ export default function Playground() {
       </h2>
       <div className={ui.grid}>
         {EXPERIMENTS.map(([key, name, how, Experiment]) => (
-          <article key={key} className={`${ui.panel} ${ui.stack} ${styles[key]}`} aria-labelledby={`${key}-title`} data-measure>
+          <article key={key} className={`${ui.panel} ${ui.stack} ${styles.card} ${styles[key]}`} aria-labelledby={`${key}-title`} data-measure>
             <header className={styles.head}>
               <h3 id={`${key}-title`} className={ui.h3}>
                 {name}

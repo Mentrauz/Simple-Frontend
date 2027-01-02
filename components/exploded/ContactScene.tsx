@@ -1,6 +1,8 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import ui from "@/components/work/ui.module.css"
+import { Wall } from "@/components/site/Backdrop"
 import { usePrefs } from "@/components/site/prefs"
 import { ADDRESS, EMAIL, LINKEDIN } from "@/lib/site"
 import { PageFace, PlateFace, SideWall } from "./Fallback"
@@ -56,13 +58,14 @@ export default function ContactScene() {
       await navigator.clipboard.writeText(ADDRESS)
       setStatus("Address copied")
     } catch {
-      setStatus(`Could not copy. The address is ${ADDRESS}`)
+      setStatus("Select the address above to copy it manually")
     }
   }
 
   return (
-    <section ref={section} id="contact" tabIndex={-1} data-ends className={`${styles.root} ${styles.contact} ${archivo.className}`} aria-labelledby="contact-heading">
+    <section ref={section} id="contact" tabIndex={-1} data-ends data-lit className={`${styles.root} ${styles.contact} ${archivo.className}`} aria-labelledby="contact-heading">
       <div ref={stageEl} className={styles.stage} aria-hidden="true" data-measure-cover>
+        {stage.narrow && <Wall />}
         <Stage
           mode="contact"
           stage={stage}
@@ -87,19 +90,28 @@ export default function ContactScene() {
           <div className={styles.grid}>
             <div className={styles.caption}>
               <h2 id="contact-heading" data-measure>
-                Tell me what you want built
+                What are you building?
               </h2>
+              <p data-measure>
+                Tell me who it’s for, what’s slowing them down and what you’d like to change.
+              </p>
+              <a className={styles.address} href={EMAIL} data-measure>
+                {ADDRESS}
+              </a>
               <div className={styles.actions}>
-                <a className={styles.primary} href={EMAIL} data-measure>
+                <a className={ui.keyPrimary} href={EMAIL} data-measure>
                   Email me
                 </a>
-                <button type="button" className={styles.secondary} onClick={copy} data-measure>
+                <button type="button" className={ui.key} onClick={copy} data-measure>
                   Copy address
                 </button>
+                <a className={styles.link} href={LINKEDIN} data-measure>
+                  {COPY.link}
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <path d="M5 19 19 5M6 5h13v13" />
+                  </svg>
+                </a>
               </div>
-              <a className={styles.link} href={LINKEDIN} data-measure>
-                {COPY.link}
-              </a>
               <p role="status" className={styles.status}>
                 {status}
               </p>

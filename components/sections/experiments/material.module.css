@@ -1,6 +1,6 @@
 .view {
   position: relative;
-  flex: 1 0 clamp(16rem, 30vw, 24rem);
+  flex: 1 0 clamp(16rem, 24vw, 20rem);
   border-radius: 0.65rem;
   background: color-mix(in srgb, var(--x-bg), #000 9%);
   box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.18);

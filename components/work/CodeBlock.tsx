@@ -1,10 +1,10 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import ui from "./ui.module.css"
 
 /** Code the visitor can take away. */
-export default function CodeBlock({ code, label }: { code: string; label: string }) {
+export default function CodeBlock({ code, label, children }: { code: string; label: string; children?: ReactNode }) {
   const [note, setNote] = useState("")
   const copy = async () => {
     try {
@@ -24,6 +24,7 @@ export default function CodeBlock({ code, label }: { code: string; label: string
         <button type="button" className={ui.key} onClick={copy}>
           Copy code
         </button>
+        {children}
         <span role="status" className={ui.muted}>
           {note}
         </span>

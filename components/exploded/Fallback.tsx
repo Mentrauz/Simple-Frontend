@@ -2,7 +2,7 @@ import { ADDRESS, LINKEDIN, LINKS } from "@/lib/site"
 import { BLOCKS, CARDS, COPY, CURVE, PAGE, PARTS, SCREWS, toX, toY, type Rect } from "./layout"
 import type { Corners } from "./controls"
 import type { Store } from "./store"
-import { NARROW, WIDE, drawer, focus, locator, mix, planeMatrix, planeValues, separation, slideDistance, smooth, viewAt } from "./view"
+import { NARROW, WIDE, drawer, focus, layerReveal, locator, mix, planeMatrix, planeValues, separation, slideDistance, smooth, viewAt } from "./view"
 import styles from "./exploded.module.css"
 
 const curvePath = `M${CURVE[0]} C${CURVE[1]} ${CURVE[2]} ${CURVE[3]}`
@@ -192,7 +192,10 @@ export default function Fallback({ exploded }: { exploded: boolean }) {
       <g data-plate={4}>
         <g {...on(4, 0.2)} fill="none">
           <rect {...plate} />
-          <path d={curvePath} strokeWidth={2} />
+          <path d={curvePath} stroke="var(--x-accentText)" strokeWidth={2} />
+        </g>
+        {/* Nearly in the plane of the paper: at glass depth the slant would carry them over the name. */}
+        <g {...on(4, 0.1)}>
           {SCREWS.map(([x, y]) => (
             <circle key={`${x}-${y}`} cx={x} cy={y} r={20} fill="var(--x-alu)" />
           ))}
@@ -251,7 +254,7 @@ export function drawSlab(svg: SVGSVGElement, t: number, narrow: boolean, store: 
   svg.setAttribute("viewBox", `${-v.cx * w} ${-v.cy * h} ${w} ${h}`)
   const s = separation(t)
   const F = locator(t)
-  const scale = mix(1, narrow ? 0.4 : 0.43, F)
+  const scale = mix(1, narrow ? 0.4 : 0.35, F)
   const ox = (narrow ? 0 : 0.13) * w * F
   const oy = -(narrow ? 0.43 : 0.375) * h * F
   const gap = GAP * mix(1, 1.3, F) * s
@@ -259,9 +262,11 @@ export function drawSlab(svg: SVGSVGElement, t: number, narrow: boolean, store: 
     const layer = Number(el.dataset.layer)
     const z = Number(el.dataset.z)
     const { slide, come } = drawer(focus(t, layer))
-    const stacked = planeValues(v.az, v.el, z + (layer - 2) * gap).map((n) => n * scale)
+    const reveal = layerReveal(t, layer)
+    const revealScale = mix(0.965, 1, reveal)
+    const stacked = planeValues(v.az, v.el, z + (layer - 2) * gap).map((n) => n * scale * revealScale)
     stacked[4] += ox
-    stacked[5] += oy + slide * slideDistance(layer, gap, v.az, v.el) * Math.cos((v.el * Math.PI) / 180) * scale
+    stacked[5] += oy + slide * slideDistance(layer, gap, v.az, v.el) * Math.cos((v.el * Math.PI) / 180) * scale + (1 - reveal) * 0.055
     const shown = planeValues(v.az - 18, v.el - 6, z - [-0.05, 0.03, 0.07, 0.17, 0.2][layer])
     el.setAttribute("transform", `matrix(${stacked.map((n, i) => mix(n, shown[i], come)).join(" ")})`)
   }

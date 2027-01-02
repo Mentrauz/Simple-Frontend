@@ -1,0 +1,90 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.wall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--x-wall);
+}
+/* Four panes of light, thrown across the wall at an angle. */
+.sun {
+  position: absolute;
+  left: 18%;
+  top: -22%;
+  width: 78%;
+  height: 135%;
+  transform: skewX(-24deg) rotate(-7deg);
+  translate: calc(var(--drift, 0) * -9%);
+  /* Its own layer, so drifting never repaints the blur. */
+  will-change: translate;
+  filter: blur(9px);
+  opacity: 0.36;
+  background:
+    linear-gradient(var(--x-lit), var(--x-lit)) 0 0 / 48% 72% no-repeat,
+    linear-gradient(var(--x-lit), var(--x-lit)) 100% 0 / 48% 72% no-repeat,
+    linear-gradient(var(--x-lit), var(--x-lit)) 0 100% / 48% 25% no-repeat,
+    linear-gradient(var(--x-lit), var(--x-lit)) 100% 100% / 48% 25% no-repeat;
+}
+.wall canvas {
+  position: absolute;
+  left: -15%;
+  top: -15%;
+  width: 130%;
+  height: 130%;
+  /* The branches hang from the top right, so that is the corner a tall screen keeps. */
+  object-fit: cover;
+  object-position: 100% 0;
+  opacity: 0.24;
+  transform-origin: 88% 0;
+}
+.far {
+  animation: sway 17s ease-in-out -4s infinite alternate;
+}
+.mid {
+  animation: sway 12s ease-in-out -7s infinite alternate;
+}
+.near {
+  animation: sway 9s ease-in-out -2s infinite alternate;
+}
+@keyframes sway {
+  0% { transform: rotate(-0.9deg); }
+  35% { transform: rotate(0.35deg) translate(3px, 2px); }
+  60% { transform: rotate(-0.2deg) translate(1px, 4px); }
+  100% { transform: rotate(1.1deg) translate(6px, 3px); }
+}
+.veil {
+  position: absolute;
+  inset: 0;
+  background: var(--x-bg);
+  /* Before the script reads the page. */
+  opacity: 0.8;
+}
+:global(body:has([data-lit])) .veil {
+  opacity: 0;
+}
+.backdrop[data-veiled] canvas {
+  animation-play-state: paused;
+}
+:global(html[data-motion="off"]) .wall canvas {
+  animation: none;
+}
+:global(html[data-motion="off"]) .sun {
+  translate: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wall canvas {
+    animation: none;
+  }
+  .sun {
+    translate: none;
+  }
+}
+@media (max-width: 820px) {
+  :global(body:has([data-lit])) .veil {
+    opacity: 1;
+  }
+}
